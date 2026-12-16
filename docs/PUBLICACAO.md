@@ -21,10 +21,10 @@ Tudo usa planos gratuitos. O WordPress atual continua no ar, intacto, até a eta
 
 ## 2. Cloudflare Pages
 1. Crie a conta da ONG em https://dash.cloudflare.com/sign-up (use um e-mail da ONG).
-2. Menu **Workers & Pages → Create → aba Pages → Connect to Git**.
+2. Menu **Workers & Pages → Create application**. A tela abre em *Workers*: role até o fim e clique em **"Looking to deploy Pages? Get started"** → **Import an existing Git repository**. Tem que ser **Pages**: projeto do tipo Worker não aceita o subdomínio com o DNS na Hostinger e não roda o formulário de denúncia.
 3. Autorize o Cloudflare no GitHub. Em "Repository access" escolha **Only select repositories → osbrasilia-ai/site**.
 4. Selecione o repositório `site` e preencha:
-   - Project name: `site` (o endereço `.pages.dev` que o Cloudflare mostrar é o usado no CNAME da etapa 3)
+   - Project name: `osbrasilia` ou, se recusar, `osbrasilia-site` (o endereço `.pages.dev` que o Cloudflare mostrar é o usado no CNAME da etapa 3)
    - Production branch: `main`
    - Framework preset: **Astro**
    - Build command: `npm run build`
@@ -37,7 +37,7 @@ Tudo usa planos gratuitos. O WordPress atual continua no ar, intacto, até a eta
 A partir daí, toda alteração salva no GitHub (pelo assistente, pelo robô ou pelo painel) republica o site sozinha.
 
 ## 3. Subdomínio beta.osbrasilia.org
-1. No Cloudflare: projeto `site` → **Custom domains → Set up a custom domain** → digite `beta.osbrasilia.org` → Continue. Ele mostrará um registro **CNAME**.
+1. No Cloudflare: projeto Pages → **Custom domains → Set up a custom domain** → digite `beta.osbrasilia.org` → Continue. Ele mostrará um registro **CNAME**.
 2. Na Hostinger: **Domínios → osbrasilia.org → DNS / Nameservers → Gerenciar registros DNS** e adicione:
    - Tipo: `CNAME`
    - Nome: `beta`
@@ -51,7 +51,7 @@ Isso não muda nada no site atual nem no e-mail.
 1. Crie conta gratuita em https://resend.com → **Domains → Add domain** → `osbrasilia.org`.
 2. O Resend mostra 3 ou 4 registros (TXT `resend._domainkey`, MX e TXT em `send`). Crie cada um na Hostinger, como na etapa 3. Eles ficam no subdomínio `send` e **não afetam** o e-mail atual.
 3. Quando o Resend marcar o domínio como *Verified*, crie uma chave em **API Keys** (permissão *Sending access*).
-4. No Cloudflare: projeto `site` → **Settings → Variables and Secrets** → Add:
+4. No Cloudflare: projeto Pages → **Settings → Variables and Secrets** → Add:
    - `RESEND_API_KEY` (tipo **Secret**: cole a chave aqui, nunca em e-mail ou chat)
    - `DENUNCIA_DESTINO` = `osbrasilia@gmail.com` (aceita vários, separados por vírgula)
    - `DENUNCIA_REMETENTE` = `Site OSBrasília <site@osbrasilia.org>`
