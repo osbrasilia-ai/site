@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+---
+<Base titulo="Página não encontrada">
+  <CabecaPagina titulo="Página não encontrada" subtitulo="O endereço pode ter mudado com o novo site. Tente buscar ou volte ao início." />
+  <section class="secao">
+    <div class="estreito">
+      <form action="/busca/" method="get" class="campo">
+        <label for="q">Buscar no site</label>
+        <input id="q" name="q" type="search" placeholder="Ex.: Secretaria de Saúde, emendas, relatório…" />
+      </form>
+      <p><a href="/" class="botao botao--primario">Ir para o início</a> <a href="/noticias/" class="botao botao--contorno">Ver notícias</a></p>
+    </div>
+  </section>
+</Base>

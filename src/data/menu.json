@@ -1,0 +1,56 @@
+{
+  "itens": [
+    { "rotulo": "Início", "link": "/" },
+    {
+      "rotulo": "Quem Somos",
+      "link": "/quem-somos/",
+      "subitens": [
+        { "rotulo": "Sobre o OSBrasília", "link": "/quem-somos/" },
+        { "rotulo": "Diretoria e conselhos", "link": "/quem-somos/#diretoria" },
+        { "rotulo": "Perguntas frequentes", "link": "/perguntas-frequentes/" }
+      ]
+    },
+    {
+      "rotulo": "Atuação",
+      "link": "/categoria/fiscalizacao/",
+      "subitens": [
+        { "rotulo": "Fiscalização", "link": "/categoria/fiscalizacao/" },
+        { "rotulo": "Educação Fiscal", "link": "/categoria/educacao-fiscal/" },
+        { "rotulo": "Institucional", "link": "/categoria/institucional/" }
+      ]
+    },
+    { "rotulo": "Notícias", "link": "/noticias/" },
+    { "rotulo": "Transparência", "link": "/transparencia/" },
+    {
+      "rotulo": "Participe",
+      "link": "/voluntario/",
+      "subitens": [
+        { "rotulo": "Seja voluntário", "link": "/voluntario/" },
+        { "rotulo": "Faça uma doação", "link": "/doe/" },
+        { "rotulo": "Denuncie ou elogie", "link": "/denuncie/" }
+      ]
+    },
+    { "rotulo": "Contato", "link": "/contato/" }
+  ],
+  "botao_destaque": { "rotulo": "Denuncie", "link": "/denuncie/" },
+  "rodape": [
+    {
+      "titulo": "Institucional",
+      "links": [
+        { "rotulo": "Quem Somos", "link": "/quem-somos/" },
+        { "rotulo": "Diretoria", "link": "/quem-somos/#diretoria" },
+        { "rotulo": "Transparência", "link": "/transparencia/" },
+        { "rotulo": "Perguntas frequentes", "link": "/perguntas-frequentes/" }
+      ]
+    },
+    {
+      "titulo": "Participe",
+      "links": [
+        { "rotulo": "Seja voluntário", "link": "/voluntario/" },
+        { "rotulo": "Faça uma doação", "link": "/doe/" },
+        { "rotulo": "Denuncie ou elogie", "link": "/denuncie/" },
+        { "rotulo": "Contato", "link": "/contato/" }
+      ]
+    }
+  ]
+}

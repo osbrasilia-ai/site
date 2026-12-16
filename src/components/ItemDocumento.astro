@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { TIPOS_DOCUMENTO, formatarData } from '../lib/conteudo';
+
+interface Props { doc: CollectionEntry<'documentos'>; mostrarTipo?: boolean }
+const { doc, mostrarTipo = false } = Astro.props;
+const { titulo, data, tipo, descricao, arquivo, link_externo } = doc.data;
+const destino = arquivo || link_externo;
+const temCorpo = (doc.body ?? '').trim().length > 0;
+const href = temCorpo ? `/transparencia/${doc.id}/` : destino;
+const ehPdf = destino?.toLowerCase().endsWith('.pdf');
+---
+<li class="doc">
+  <span class="doc__icone" aria-hidden="true">{ehPdf ? 'PDF' : 'DOC'}</span>
+  <div class="doc__info">
+    {href ? <a href={href} class="doc__titulo">{titulo}</a> : <span class="doc__titulo">{titulo}</span>}
+    <span class="doc__meta">
+      {mostrarTipo && <>{TIPOS_DOCUMENTO[tipo]} · </>}
+      <time datetime={data.toISOString()}>{formatarData(data)}</time>
+    </span>
+    {descricao && <p>{descricao}</p>}
+  </div>
+  {destino && <a href={destino} class="botao botao--contorno doc__baixar" download={ehPdf ? '' : undefined} rel="noopener">{ehPdf ? 'Baixar' : 'Abrir'}</a>}
+</li>
+
+<style>
+  .doc {
+    display: flex; gap: 1rem; align-items: center;
+    padding: 1rem 1.2rem; background: var(--branco);
+    border: 1px solid var(--borda); border-radius: var(--raio-sm);
+  }
+  .doc__icone {
+    flex: none; width: 46px; height: 54px; border-radius: 6px;
+    display: grid; place-items: center; font-size: 0.72rem; font-weight: 900; letter-spacing: 0.05em;
+    background: #e6f4e9; color: var(--escuro); border: 1px solid #cfe6d5;
+  }
+  .doc__info { flex: 1; display: grid; gap: 0.15rem; }
+  .doc__titulo { font-weight: 800; color: var(--texto); text-decoration: none; line-height: 1.35; }
+  a.doc__titulo:hover { color: var(--esmeralda); text-decoration: underline; }
+  .doc__meta { font-size: 0.85rem; color: var(--texto-suave); }
+  .doc p { margin: 0.2rem 0 0; font-size: 0.93rem; color: var(--texto-suave); }
+  .doc__baixar { padding: 0.5rem 1rem; font-size: 0.88rem; flex: none; }
+  @media (max-width: 560px) { .doc { flex-wrap: wrap; } .doc__baixar { margin-left: calc(46px + 1rem); } }
+</style>

@@ -1,0 +1,25 @@
+{
+  "name": "osbrasilia-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal institucional do Observatório Social de Brasília",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

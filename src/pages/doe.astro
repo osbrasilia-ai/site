@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+import site from '../data/site.json';
+const d = site.doacao;
+---
+<Base titulo="Faça uma doação" descricao="Ajude o Observatório Social de Brasília a continuar fiscalizando o uso do dinheiro público no DF.">
+  <CabecaPagina
+    titulo="Ajude o Observatório"
+    subtitulo="Somos mantidos exclusivamente por doações de pessoas e apoio de entidades. Não recebemos recursos públicos."
+    migalhas={[{ rotulo: 'Participe' }, { rotulo: 'Doe' }]}
+  />
+  <section class="secao">
+    <div class="container doe">
+      <div class="prosa">
+        <p>Apesar de contar com uma diretoria não remunerada e muitos voluntários, a associação precisa de recursos para financiar sua pequena estrutura administrativa e despesas como registro de documentos e serviços.</p>
+        <p>Colabore com qualquer valor, de forma única ou mensal, e ajude o Observatório Social de Brasília a continuar trabalhando pela correta aplicação dos recursos públicos no DF e estimulando a cidadania ativa.</p>
+        <h2>Onde aplicamos as doações</h2>
+        <ul>
+          <li>Acompanhamento de compras emergenciais e da saúde pública;</li>
+          <li>acompanhamento de contratos do GDF, da Câmara Legislativa, do Tribunal de Justiça e do Tribunal de Contas;</li>
+          <li>acompanhamento da alimentação escolar e das emendas parlamentares do DF;</li>
+          <li>estrutura administrativa, equipe de apoio e fundo de reserva.</li>
+        </ul>
+        <p>As receitas e despesas são divulgadas nos relatórios e na <a href="/transparencia/">prestação de contas</a>.</p>
+      </div>
+
+      <div class="cartao doe__cartao">
+        <span class="sobretitulo">Doe por PIX</span>
+        <p class="doe__pix-rotulo">Chave PIX ({d.pix_tipo})</p>
+        <div class="doe__pix">
+          <code id="chave-pix">{d.pix}</code>
+          <button class="botao botao--primario" id="copiar-pix" type="button">Copiar</button>
+        </div>
+        <hr />
+        <span class="sobretitulo">Ou por transferência</span>
+        <dl>
+          <dt>Banco</dt><dd>{d.banco}</dd>
+          <dt>Agência</dt><dd>{d.agencia}</dd>
+          <dt>Conta corrente</dt><dd>{d.conta}</dd>
+          <dt>Favorecido</dt><dd>{d.favorecido}</dd>
+          <dt>CNPJ</dt><dd>{d.cnpj}</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  document.getElementById('copiar-pix')?.addEventListener('click', async (e) => {
+    const botao = e.currentTarget as HTMLButtonElement;
+    const chave = document.getElementById('chave-pix')?.textContent ?? '';
+    try {
+      await navigator.clipboard.writeText(chave);
+      botao.textContent = 'Copiado!';
+      setTimeout(() => (botao.textContent = 'Copiar'), 2000);
+    } catch { /* navegador sem permissão: o usuário pode copiar manualmente */ }
+  });
+</script>
+
+<style>
+  .doe { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: start; }
+  .doe__cartao { padding: 2rem; position: sticky; top: 110px; border-top: 6px solid var(--limao); }
+  .doe__pix-rotulo { margin: 0 0 0.4rem; color: var(--texto-suave); font-size: 0.9rem; }
+  .doe__pix { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+  .doe__pix code { font-size: 1.15rem; font-weight: 800; background: #e6f4e9; padding: 0.6rem 0.9rem; border-radius: 8px; color: var(--escuro); }
+  hr { border: 0; border-top: 1px solid var(--borda); margin: 1.6rem 0; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.4rem 1rem; margin: 0.5rem 0 0; }
+  dt { font-weight: 700; color: var(--texto-suave); }
+  dd { margin: 0; font-weight: 700; }
+  @media (max-width: 900px) { .doe { grid-template-columns: 1fr; } .doe__cartao { position: static; } }
+</style>

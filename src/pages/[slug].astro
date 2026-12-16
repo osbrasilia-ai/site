@@ -1,0 +1,25 @@
+---
+/**
+ * Páginas livres criadas pela Comunicação no painel /admin.
+ * Cada arquivo em src/content/paginas/<slug>.md vira /<slug>/.
+ */
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+
+export async function getStaticPaths() {
+  const paginas = await getCollection('paginas', ({ data }) => !data.rascunho);
+  return paginas.map((pagina) => ({ params: { slug: pagina.id }, props: { pagina } }));
+}
+const { pagina } = Astro.props;
+const { Content } = await render(pagina);
+const { titulo, descricao, imagem } = pagina.data;
+---
+<Base titulo={titulo} descricao={descricao} imagem={imagem}>
+  <CabecaPagina titulo={titulo} subtitulo={descricao} migalhas={[{ rotulo: titulo }]} />
+  <section class="secao">
+    <div class="estreito prosa">
+      <Content />
+    </div>
+  </section>
+</Base>

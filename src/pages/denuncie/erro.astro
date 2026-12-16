@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import CabecaPagina from '../../components/CabecaPagina.astro';
+import site from '../../data/site.json';
+---
+<Base titulo="Não foi possível enviar">
+  <CabecaPagina titulo="Não conseguimos enviar seu relato" subtitulo="Pedimos desculpas pelo problema." />
+  <section class="secao">
+    <div class="estreito prosa">
+      <p>Ocorreu uma falha ao enviar o formulário. Tente novamente em alguns minutos ou envie seu relato diretamente pelo WhatsApp ou e-mail:</p>
+      <p>
+        <a href={`https://wa.me/${site.contato.whatsapp}`} class="botao botao--primario" rel="noopener">WhatsApp {site.contato.whatsapp_exibicao}</a>
+        {' '}<a href={`mailto:${site.contato.email}`} class="botao botao--contorno">{site.contato.email}</a>
+      </p>
+      <p><a href="/denuncie/">← Voltar ao formulário</a></p>
+    </div>
+  </section>
+</Base>

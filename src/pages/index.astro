@@ -1,0 +1,217 @@
+---
+import Base from '../layouts/Base.astro';
+import CartaoNoticia from '../components/CartaoNoticia.astro';
+import ItemDocumento from '../components/ItemDocumento.astro';
+import site from '../data/site.json';
+import { noticiasPublicadas, documentosPublicados, CATEGORIAS } from '../lib/conteudo';
+
+const noticias = await noticiasPublicadas();
+const destaque = noticias.find((n) => n.data.destaque) ?? noticias[0];
+const recentes = noticias.filter((n) => n !== destaque).slice(0, 4);
+const documentos = (await documentosPublicados()).slice(0, 4);
+const anos = new Date().getFullYear() - new Date(site.fundacao).getFullYear();
+
+const frentes = [
+  { cat: 'fiscalizacao', icone: '🔍', link: '/categoria/fiscalizacao/' },
+  { cat: 'educacao-fiscal', icone: '📚', link: '/categoria/educacao-fiscal/' },
+] as const;
+---
+<Base>
+  <section class="hero">
+    <div class="container hero__in">
+      <div class="hero__texto">
+        <span class="sobretitulo">Observatório Social de Brasília</span>
+        <h1>{site.hero.titulo}</h1>
+        <p>{site.hero.subtitulo}</p>
+        <div class="hero__botoes">
+          <a href="/denuncie/" class="botao botao--limao">Denuncie uma irregularidade</a>
+          <a href="/voluntario/" class="botao botao--contorno-claro">Seja voluntário</a>
+        </div>
+      </div>
+      <div class="hero__arte" aria-hidden="true">
+        <div class="hero__quadro"></div>
+        <svg class="hero__lupa" viewBox="0 0 200 200"><circle cx="118" cy="82" r="54" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="14"/><path d="M78 122L28 172" stroke="#fff" stroke-width="22" stroke-linecap="round"/></svg>
+        <div class="hero__selo"><strong>{anos}</strong><span>anos de controle social no DF</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="numeros">
+    <div class="container numeros__grade">
+      <div><strong>Desde 2013</strong><span>atuando no Distrito Federal</span></div>
+      <div><strong>100% voluntário</strong><span>diretoria não remunerada</span></div>
+      <div><strong>Apartidário</strong><span>diretores sem filiação partidária</span></div>
+      <div><strong>Sem verba pública</strong><span>mantido por doações da sociedade</span></div>
+    </div>
+  </section>
+
+  {destaque && (
+    <section class="secao">
+      <div class="container">
+        <div class="cabecalho-secao">
+          <div>
+            <span class="sobretitulo">Últimas notícias</span>
+            <h2>O que estamos fiscalizando</h2>
+          </div>
+          <a href="/noticias/" class="link-seta">Todas as notícias</a>
+        </div>
+        <div class="grade grade-3">
+          <CartaoNoticia noticia={destaque} grande />
+          {recentes.map((n) => <CartaoNoticia noticia={n} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="secao secao--branca">
+    <div class="container">
+      <div class="cabecalho-secao">
+        <div>
+          <span class="sobretitulo">Como atuamos</span>
+          <h2>Nossas frentes de trabalho</h2>
+        </div>
+      </div>
+      <div class="grade grade-3 frentes">
+        {frentes.map((f) => (
+          <a href={f.link} class="frente">
+            <span class="frente__icone" aria-hidden="true">{f.icone}</span>
+            <h3>{CATEGORIAS[f.cat].nome}</h3>
+            <p>{CATEGORIAS[f.cat].descricao}</p>
+            <span class="link-seta">Ver publicações</span>
+          </a>
+        ))}
+        <a href="/transparencia/" class="frente">
+          <span class="frente__icone" aria-hidden="true">📂</span>
+          <h3>Transparência</h3>
+          <p>Nossas atas, estatuto, relatórios de atividades e prestação de contas. Cobramos transparência e começamos por nós.</p>
+          <span class="link-seta">Ver documentos</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao secao--escura chamada">
+    <div class="container chamada__in">
+      <div>
+        <span class="sobretitulo">Participe</span>
+        <h2>Fiscalizar o dinheiro público é tarefa de todos</h2>
+        <p>Com apenas 10 minutos por semana você já ajuda a acompanhar licitações, contratos e políticas públicas do DF. E se puder, contribua com qualquer valor: não recebemos recursos públicos.</p>
+      </div>
+      <div class="chamada__botoes">
+        <a href="/voluntario/" class="botao botao--limao">Quero ser voluntário</a>
+        <a href="/doe/" class="botao botao--contorno-claro">Fazer uma doação</a>
+      </div>
+    </div>
+  </section>
+
+  {documentos.length > 0 && (
+    <section class="secao">
+      <div class="container">
+        <div class="cabecalho-secao">
+          <div>
+            <span class="sobretitulo">Transparência</span>
+            <h2>Documentos recentes</h2>
+          </div>
+          <a href="/transparencia/" class="link-seta">Todos os documentos</a>
+        </div>
+        <ul class="lista-docs">
+          {documentos.map((d) => <ItemDocumento doc={d} mostrarTipo />)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {site.parceiros.length > 0 && (
+    <section class="secao">
+      <div class="container">
+        <span class="sobretitulo">Quem apoia</span>
+        <h2>Mantenedores e apoiadores</h2>
+        <ul class="parceiros">
+          {site.parceiros.map((p: { nome: string; logo: string; url?: string }) => (
+            <li>{p.url
+              ? <a href={p.url} rel="noopener"><img src={p.logo} alt={p.nome} loading="lazy" /></a>
+              : <img src={p.logo} alt={p.nome} loading="lazy" />}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="secao secao--branca">
+    <div class="container missao">
+      <div>
+        <span class="sobretitulo">Nossa missão</span>
+        <p class="missao__texto">“{site.missao}”</p>
+      </div>
+      <ul class="valores">
+        {site.valores.map((v) => <li>{v}</li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    background:
+      radial-gradient(circle at 85% 20%, rgba(137,197,64,.35), transparent 45%),
+      linear-gradient(135deg, var(--escuro-2) 0%, var(--escuro) 45%, var(--esmeralda) 100%);
+    color: #e8f3ea;
+    overflow: hidden;
+  }
+  .hero__in { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 3rem; padding: clamp(3.5rem, 8vw, 6.5rem) 0; }
+  .hero h1 { color: var(--branco); margin-bottom: 1.2rem; }
+  .hero p { font-size: 1.2rem; max-width: 56ch; color: #d6ebdb; }
+  .hero .sobretitulo { color: var(--limao); }
+  .hero__botoes { display: flex; gap: 0.9rem; flex-wrap: wrap; margin-top: 2rem; }
+  .hero__arte { position: relative; aspect-ratio: 1; max-width: 420px; justify-self: center; width: 100%; }
+  .hero__quadro { position: absolute; inset: 18% 22% 10% 8%; background: var(--folha); border-radius: 18px; transform: rotate(-4deg); box-shadow: 0 30px 60px rgba(0,0,0,.25); }
+  .hero__lupa { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 20px rgba(0,0,0,.25)); }
+  .hero__selo {
+    position: absolute; right: 0; bottom: 6%;
+    background: var(--limao); color: var(--escuro-2); border-radius: 16px;
+    padding: 0.9rem 1.1rem; display: grid; max-width: 170px; line-height: 1.2; box-shadow: var(--sombra);
+  }
+  .hero__selo strong { font-size: 2.4rem; line-height: 1; }
+  .hero__selo span { font-weight: 700; font-size: 0.9rem; }
+
+  .numeros { background: var(--branco); border-bottom: 1px solid var(--borda); }
+  .numeros__grade { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .numeros__grade > div { padding: 1.6rem 1rem; display: grid; gap: 0.2rem; border-left: 1px solid var(--borda); }
+  .numeros__grade > div:first-child { border-left: 0; }
+  .numeros strong { color: var(--escuro); font-size: 1.15rem; font-weight: 900; }
+  .numeros span { color: var(--texto-suave); font-size: 0.92rem; }
+
+  .frente {
+    display: flex; flex-direction: column; gap: 0.5rem;
+    padding: 2rem; border-radius: var(--raio); text-decoration: none; color: var(--texto);
+    background: var(--fundo); border: 1px solid var(--borda);
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .frente:hover { transform: translateY(-3px); border-color: var(--folha); color: var(--texto); }
+  .frente__icone { font-size: 2rem; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; background: #e6f4e9; border-radius: 12px; margin-bottom: 0.5rem; }
+  .frente h3 { margin: 0; }
+  .frente p { margin: 0 0 0.5rem; color: var(--texto-suave); flex: 1; }
+
+  .chamada__in { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: center; }
+  .chamada p { color: #cfe6d5; font-size: 1.1rem; max-width: 60ch; }
+  .chamada__botoes { display: flex; flex-direction: column; gap: 0.8rem; align-items: flex-start; justify-self: end; }
+
+  .parceiros { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; }
+  .parceiros img { max-height: 64px; width: auto; filter: grayscale(1); opacity: 0.8; transition: 0.2s; }
+  .parceiros a:hover img { filter: none; opacity: 1; }
+  .lista-docs { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.8rem; }
+
+  .missao { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
+  .missao__texto { font-size: clamp(1.4rem, 2.6vw, 1.9rem); font-weight: 800; color: var(--escuro); line-height: 1.35; margin: 0; }
+  .valores { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .valores li { background: #e6f4e9; color: var(--escuro); padding: 0.45rem 0.95rem; border-radius: 999px; font-weight: 700; }
+
+  @media (max-width: 900px) {
+    .hero__in, .chamada__in, .missao { grid-template-columns: 1fr; }
+    .hero__arte { max-width: 260px; }
+    .chamada__botoes { justify-self: start; }
+    .numeros__grade { grid-template-columns: repeat(2, 1fr); }
+    .numeros__grade > div:nth-child(3) { border-left: 0; }
+    .numeros__grade > div { border-top: 1px solid var(--borda); }
+  }
+</style>

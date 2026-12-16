@@ -1,0 +1,62 @@
+---
+import menu from '../data/menu.json';
+import site from '../data/site.json';
+const ano = new Date().getFullYear();
+---
+<footer class="rodape">
+  <div class="container rodape__grade">
+    <div class="rodape__marca">
+      <p class="rodape__nome">{site.nome}</p>
+      <p>{site.descricao}</p>
+      <p class="rodape__cnpj">CNPJ {site.doacao.cnpj}</p>
+    </div>
+
+    {menu.rodape.map((coluna) => (
+      <nav aria-label={coluna.titulo}>
+        <h2 class="rodape__titulo">{coluna.titulo}</h2>
+        <ul>
+          {coluna.links.map((l) => <li><a href={l.link}>{l.rotulo}</a></li>)}
+        </ul>
+      </nav>
+    ))}
+
+    <div>
+      <h2 class="rodape__titulo">Fale conosco</h2>
+      <ul>
+        <li><a href={`https://wa.me/${site.contato.whatsapp}`} rel="noopener">WhatsApp {site.contato.whatsapp_exibicao}</a></li>
+        <li><a href={`mailto:${site.contato.email}`}>{site.contato.email}</a></li>
+        <li class="rodape__end">{site.contato.endereco}</li>
+      </ul>
+      <div class="rodape__redes">
+        {site.redes.map((r) => <a href={r.url} rel="noopener">{r.nome}</a>)}
+      </div>
+    </div>
+  </div>
+  <div class="rodape__base">
+    <div class="container rodape__base-in">
+      <span>© {ano} {site.nome}. Alguns direitos reservados.</span>
+      <span>Associação civil apartidária e sem fins lucrativos · Fundada em 2013</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .rodape { background: var(--escuro-2); color: #c5dccb; margin-top: 0; font-size: 0.95rem; }
+  .rodape__grade {
+    display: grid; gap: 2.5rem; padding: 4rem 0 3rem;
+    grid-template-columns: 1.6fr 1fr 1fr 1.3fr;
+  }
+  .rodape__nome { color: var(--branco); font-weight: 800; font-size: 1.2rem; margin-top: 0; }
+  .rodape__marca p { max-width: 38ch; }
+  .rodape__cnpj { font-size: 0.85rem; opacity: 0.8; }
+  .rodape__titulo { color: var(--limao); font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1rem; }
+  .rodape ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem; }
+  .rodape a { color: #e8f3ea; text-decoration: none; }
+  .rodape a:hover { color: var(--limao); text-decoration: underline; }
+  .rodape__end { line-height: 1.5; }
+  .rodape__redes { display: flex; gap: 1rem; margin-top: 1.2rem; flex-wrap: wrap; font-weight: 700; }
+  .rodape__base { border-top: 1px solid rgba(255,255,255,.1); font-size: 0.85rem; }
+  .rodape__base-in { display: flex; justify-content: space-between; gap: 1rem; padding: 1.2rem 0; flex-wrap: wrap; }
+  @media (max-width: 900px) { .rodape__grade { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .rodape__grade { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+---
+<Base titulo="Buscar no site">
+  <CabecaPagina titulo="Buscar no site" subtitulo="Pesquise notícias, documentos e páginas do Observatório." migalhas={[{ rotulo: 'Busca' }]} />
+  <section class="secao" data-pagefind-ignore>
+    <div class="estreito">
+      <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+      <div id="busca"></div>
+      <noscript><p class="aviso">A busca precisa de JavaScript ativado.</p></noscript>
+    </div>
+  </section>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!window.PagefindUI) {
+        document.getElementById('busca').innerHTML = '<p class="aviso">A busca fica disponível depois da compilação do site (npm run build).</p>';
+        return;
+      }
+      const params = new URLSearchParams(location.search);
+      const ui = new PagefindUI({
+        element: '#busca',
+        showSubResults: true,
+        showImages: false,
+        translations: { placeholder: 'Digite o que procura…', zero_results: 'Nenhum resultado para [SEARCH_TERM]' },
+      });
+      if (params.get('q')) ui.triggerSearch(params.get('q'));
+    });
+  </script>
+</Base>
+
+<style is:global>
+  #busca { --pagefind-ui-primary: #0a5c2b; --pagefind-ui-border: #cfd8cd; --pagefind-ui-font: inherit; --pagefind-ui-border-radius: 10px; }
+</style>

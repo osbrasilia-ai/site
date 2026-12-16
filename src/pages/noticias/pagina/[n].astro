@@ -1,0 +1,21 @@
+---
+import Listagem from '../../../components/Listagem.astro';
+import { noticiasPublicadas, POR_PAGINA } from '../../../lib/conteudo';
+
+export async function getStaticPaths() {
+  const noticias = await noticiasPublicadas();
+  const total = Math.ceil(noticias.length / POR_PAGINA);
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({
+    params: { n: String(i + 2) },
+    props: { noticias },
+  }));
+}
+const { noticias } = Astro.props;
+---
+<Listagem
+  noticias={noticias}
+  pagina={Number(Astro.params.n)}
+  base="/noticias/"
+  titulo="Notícias"
+  subtitulo="Fiscalizações, representações, ações de educação fiscal e a atuação do Observatório Social de Brasília."
+/>

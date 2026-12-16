@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.dev.vars
+.wrangler/
+__pycache__/
+scripts/.venv/
+*.log
+.DS_Store

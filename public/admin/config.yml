@@ -1,0 +1,258 @@
+# Painel de edição do site (Sveltia CMS) — acessível em https://osbrasilia.org/admin/
+# Cada "Publicar" grava um commit no GitHub e o Cloudflare Pages republica o site em ~1 minuto.
+#
+# ANTES DE USAR: ajuste "repo" e "base_url" (veja docs/PUBLICACAO.md).
+
+backend:
+  name: github
+  repo: osbrasilia-ai/site        # <- organização/repositório do site no GitHub
+  branch: main
+  base_url: https://osbrasilia-cms-auth.SEU-USUARIO.workers.dev   # <- worker de login (sveltia-cms-auth)
+  commit_messages:
+    create: 'Criar {{collection}} "{{slug}}" (painel)'
+    update: 'Atualizar {{collection}} "{{slug}}" (painel)'
+    delete: 'Remover {{collection}} "{{slug}}" (painel)'
+    uploadMedia: 'Enviar arquivo "{{path}}" (painel)'
+    deleteMedia: 'Remover arquivo "{{path}}" (painel)'
+
+locale: pt
+site_url: https://osbrasilia.org
+display_url: https://osbrasilia.org
+logo_url: /favicon.svg
+
+media_folder: public/uploads
+public_folder: /uploads
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+collections:
+  # ───────────────────────── NOTÍCIAS ─────────────────────────
+  - name: noticias
+    label: Notícias
+    label_singular: Notícia
+    description: Notícias, pautas de fiscalização e de educação fiscal. As que o robô publica também aparecem aqui.
+    folder: src/content/noticias
+    create: true
+    slug: '{{titulo}}'
+    identifier_field: titulo
+    summary: '{{titulo}} — {{data | date("DD/MM/YYYY")}}'
+    sortable_fields: [data, titulo, categoria]
+    view_filters:
+      - { label: Fiscalização, field: categoria, pattern: fiscalizacao }
+      - { label: Educação Fiscal, field: categoria, pattern: educacao-fiscal }
+      - { label: Institucional, field: categoria, pattern: institucional }
+      - { label: Rascunhos, field: rascunho, pattern: true }
+    media_folder: /public/uploads/noticias
+    public_folder: /uploads/noticias
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - { name: data, label: Data de publicação, widget: datetime, format: 'YYYY-MM-DDTHH:mm:ssZ' }
+      - name: categoria
+        label: Categoria
+        widget: select
+        default: institucional
+        options:
+          - { label: Fiscalização, value: fiscalizacao }
+          - { label: Educação Fiscal, value: educacao-fiscal }
+          - { label: Institucional, value: institucional }
+      - { name: resumo, label: Resumo (aparece nas listas e no compartilhamento), widget: text, required: false }
+      - { name: imagem, label: Imagem de capa, widget: image, required: false }
+      - { name: imagem_alt, label: Descrição da imagem (acessibilidade), widget: string, required: false }
+      - { name: destaque, label: Destacar na página inicial, widget: boolean, default: false }
+      - { name: rascunho, label: Rascunho (não publicar ainda), widget: boolean, default: false }
+      - name: canais
+        label: Canais
+        hint: Informativo. O envio ao Instagram é feito pelo robô de comunicação.
+        widget: select
+        multiple: true
+        default: [site]
+        options: [{ label: Site, value: site }, { label: Instagram, value: instagram }]
+      - { name: tags, label: Palavras-chave, widget: list, required: false }
+      - { name: autor, label: Autor, widget: string, default: Observatório Social de Brasília }
+      - { name: body, label: Texto, widget: markdown }
+
+  # ───────────────────────── TRANSPARÊNCIA ─────────────────────────
+  - name: documentos
+    label: Transparência (atas e documentos)
+    label_singular: Documento
+    description: Atas, estatuto, relatórios e prestação de contas. Publicados somente no site.
+    folder: src/content/documentos
+    create: true
+    slug: '{{year}}-{{month}}-{{titulo}}'
+    identifier_field: titulo
+    summary: '{{titulo}} — {{data | date("DD/MM/YYYY")}}'
+    sortable_fields: [data, titulo, tipo]
+    view_filters:
+      - { label: Atas, field: tipo, pattern: ata }
+      - { label: Relatórios, field: tipo, pattern: relatorio }
+      - { label: Prestação de contas, field: tipo, pattern: prestacao-contas }
+    media_folder: /public/uploads/documentos
+    public_folder: /uploads/documentos
+    fields:
+      - { name: titulo, label: Título, widget: string, hint: 'Ex.: Ata da Assembleia Geral Ordinária de março de 2027' }
+      - { name: data, label: Data do documento, widget: datetime, format: 'YYYY-MM-DD', time_format: false }
+      - name: tipo
+        label: Tipo
+        widget: select
+        options:
+          - { label: Ata, value: ata }
+          - { label: Estatuto e normas, value: estatuto }
+          - { label: Relatório, value: relatorio }
+          - { label: Prestação de contas, value: prestacao-contas }
+          - { label: Carta / manifesto, value: carta }
+          - { label: Outro, value: outro }
+      - { name: arquivo, label: Arquivo (PDF), widget: file, required: false }
+      - { name: link_externo, label: Ou link externo, widget: string, required: false, hint: Use se o documento estiver em outro site. }
+      - { name: descricao, label: Descrição curta, widget: text, required: false }
+      - { name: rascunho, label: Rascunho (não publicar ainda), widget: boolean, default: false }
+      - { name: body, label: Texto complementar (opcional), widget: markdown, required: false }
+
+  # ───────────────────────── PÁGINAS ─────────────────────────
+  - name: paginas
+    label: Páginas
+    label_singular: Página
+    description: Páginas livres. O endereço será osbrasilia.org/<nome-da-pagina>/. Depois de criar, adicione no Menu se quiser.
+    folder: src/content/paginas
+    create: true
+    slug: '{{titulo}}'
+    identifier_field: titulo
+    media_folder: /public/uploads/paginas
+    public_folder: /uploads/paginas
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - { name: descricao, label: Subtítulo / descrição, widget: text, required: false }
+      - { name: imagem, label: Imagem de compartilhamento, widget: image, required: false }
+      - { name: rascunho, label: Rascunho (não publicar ainda), widget: boolean, default: false }
+      - { name: body, label: Conteúdo, widget: markdown }
+
+  # ───────────────────────── CONFIGURAÇÕES ─────────────────────────
+  - name: configuracoes
+    label: Configurações do site
+    editor: { preview: false }
+    files:
+      - name: menu
+        label: Menu e rodapé
+        file: src/data/menu.json
+        fields:
+          - name: itens
+            label: Itens do menu principal
+            label_singular: item
+            widget: list
+            summary: '{{rotulo}} → {{link}}'
+            fields:
+              - { name: rotulo, label: Texto, widget: string }
+              - { name: link, label: Link, widget: string, hint: 'Página interna (ex.: /transparencia/) ou endereço completo (https://...)' }
+              - name: subitens
+                label: Submenu (opcional)
+                label_singular: subitem
+                widget: list
+                required: false
+                summary: '{{rotulo}} → {{link}}'
+                fields:
+                  - { name: rotulo, label: Texto, widget: string }
+                  - { name: link, label: Link, widget: string }
+          - name: botao_destaque
+            label: Botão em destaque no menu
+            widget: object
+            fields:
+              - { name: rotulo, label: Texto, widget: string }
+              - { name: link, label: Link, widget: string }
+          - name: rodape
+            label: Colunas de links do rodapé
+            widget: list
+            summary: '{{titulo}}'
+            fields:
+              - { name: titulo, label: Título da coluna, widget: string }
+              - name: links
+                label: Links
+                widget: list
+                summary: '{{rotulo}} → {{link}}'
+                fields:
+                  - { name: rotulo, label: Texto, widget: string }
+                  - { name: link, label: Link, widget: string }
+
+      - name: site
+        label: Dados gerais, contatos e doação
+        file: src/data/site.json
+        fields:
+          - { name: nome, label: Nome, widget: string }
+          - { name: sigla, label: Sigla, widget: string }
+          - { name: descricao, label: Descrição (buscadores e rodapé), widget: text }
+          - { name: fundacao, label: Data de fundação, widget: string }
+          - name: hero
+            label: Destaque da página inicial
+            widget: object
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - { name: subtitulo, label: Subtítulo, widget: text }
+              - { name: imagem, label: Imagem (opcional), widget: image, required: false }
+          - { name: missao, label: Missão, widget: text }
+          - { name: visao, label: Visão, widget: text }
+          - { name: valores, label: Valores, widget: list }
+          - name: contato
+            label: Contato
+            widget: object
+            fields:
+              - { name: whatsapp, label: 'WhatsApp (só números, com 55 e DDD)', widget: string }
+              - { name: whatsapp_exibicao, label: WhatsApp como aparece no site, widget: string }
+              - { name: email, label: E-mail, widget: string }
+              - { name: endereco, label: Endereço, widget: text }
+          - name: doacao
+            label: Dados para doação
+            widget: object
+            fields:
+              - { name: cnpj, label: CNPJ, widget: string }
+              - { name: banco, label: Banco, widget: string }
+              - { name: agencia, label: Agência, widget: string }
+              - { name: conta, label: Conta, widget: string }
+              - { name: favorecido, label: Favorecido, widget: string }
+              - { name: pix, label: Chave PIX, widget: string }
+              - { name: pix_tipo, label: Tipo da chave PIX, widget: string }
+          - { name: voluntario_formulario, label: Link do formulário de voluntários, widget: string }
+          - name: redes
+            label: Redes sociais
+            widget: list
+            summary: '{{nome}}'
+            fields:
+              - { name: nome, label: Nome, widget: string }
+              - { name: url, label: Endereço, widget: string }
+          - name: parceiros
+            label: Mantenedores e apoiadores
+            widget: list
+            required: false
+            summary: '{{nome}}'
+            fields:
+              - { name: nome, label: Nome, widget: string }
+              - { name: logo, label: Logo, widget: image }
+              - { name: url, label: Site, widget: string, required: false }
+
+      - name: diretoria
+        label: Diretoria e conselhos
+        file: src/data/diretoria.json
+        fields:
+          - { name: mandato, label: Mandato, widget: string }
+          - name: grupos
+            label: Grupos
+            widget: list
+            summary: '{{titulo}}'
+            fields:
+              - { name: titulo, label: Nome do grupo, widget: string }
+              - name: membros
+                label: Membros
+                widget: list
+                summary: '{{nome}} — {{cargo}}'
+                fields:
+                  - { name: nome, label: Nome, widget: string }
+                  - { name: cargo, label: Cargo, widget: string }
+                  - { name: foto, label: Foto, widget: image, required: false, media_folder: /public/uploads/diretoria, public_folder: /uploads/diretoria }
+          - name: representacoes
+            label: Representações em conselhos
+            widget: list
+            summary: '{{orgao}}'
+            fields:
+              - { name: orgao, label: Órgão / conselho, widget: string }
+              - { name: titular, label: Titular, widget: string }
+              - { name: suplente, label: Suplente, widget: string, required: false }

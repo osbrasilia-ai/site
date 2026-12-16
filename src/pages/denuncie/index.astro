@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import CabecaPagina from '../../components/CabecaPagina.astro';
+import site from '../../data/site.json';
+---
+<Base titulo="Denuncie ou elogie" descricao="Denuncie irregularidades no uso de recursos públicos do DF ou elogie bons trabalhos de gestores públicos. Aceitamos denúncias anônimas.">
+  <CabecaPagina
+    titulo="Denuncie ou elogie"
+    subtitulo="Sabe de alguma irregularidade em compra pública, mau uso de recursos ou política que prejudica a população do DF? Não se cale."
+    migalhas={[{ rotulo: 'Participe' }, { rotulo: 'Denuncie' }]}
+  />
+  <section class="secao">
+    <div class="container denuncia">
+      <form class="cartao denuncia__form" method="post" action="/api/denuncia">
+        <fieldset class="campo">
+          <legend><strong>O que você deseja registrar?</strong></legend>
+          <div class="opcoes-radio">
+            <label><input type="radio" name="tipo" value="Denúncia" checked /> Denúncia</label>
+            <label><input type="radio" name="tipo" value="Elogio" /> Elogio</label>
+          </div>
+        </fieldset>
+        <div class="campo">
+          <label for="orgao">Órgão público, empresa ou pessoa envolvida *</label>
+          <input id="orgao" name="orgao" required maxlength="300" />
+        </div>
+        <div class="campo">
+          <label for="relato">Conte o que aconteceu *</label>
+          <textarea id="relato" name="relato" rows="8" required maxlength="8000"></textarea>
+          <small>Informe datas, locais, números de processo ou contrato e onde encontrar provas, se houver.</small>
+        </div>
+        <div class="campo">
+          <label for="sugestao">Tem alguma sugestão?</label>
+          <textarea id="sugestao" name="sugestao" rows="3" maxlength="3000"></textarea>
+        </div>
+        <div class="campo">
+          <label for="nome">Nome (ou nome fictício)</label>
+          <input id="nome" name="nome" maxlength="200" autocomplete="name" />
+        </div>
+        <div class="campo">
+          <label for="contato">Contato (e-mail ou telefone)</label>
+          <input id="contato" name="contato" maxlength="200" />
+          <small>Opcional. Preencha se quiser colaborar com a apuração. Deixe em branco para denúncia anônima.</small>
+        </div>
+        <!-- armadilha para robôs: humanos não veem este campo -->
+        <div class="visualmente-oculto" aria-hidden="true">
+          <label for="site_url">Não preencha</label>
+          <input id="site_url" name="site_url" tabindex="-1" autocomplete="off" />
+        </div>
+        <button type="submit" class="botao botao--primario">Enviar com segurança</button>
+        <p class="privacidade">Seus dados são usados apenas para apurar o relato e não são publicados. Tratamos as informações conforme a LGPD.</p>
+      </form>
+
+      <aside class="denuncia__lado">
+        <div class="aviso">
+          <h2>Como tratamos seu relato</h2>
+          <p>Nossos observadores avaliam cada relato e tomam as medidas cabíveis: encaminhamento aos órgãos de controle (MPDFT, TCDF, MPC-DF, CGDF) ou divulgação pública.</p>
+          <p>Você pode denunciar <strong>anonimamente</strong>. Se deixar contato, podemos trabalhar juntos no caso.</p>
+          <p>Este também é um espaço para <strong>elogiar</strong> os bons trabalhos de gestores públicos do Distrito Federal.</p>
+        </div>
+        <p>Prefere conversar? Fale pelo WhatsApp:<br />
+          <a href={`https://wa.me/${site.contato.whatsapp}`} rel="noopener" class="botao botao--contorno">{site.contato.whatsapp_exibicao}</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .denuncia { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; align-items: start; }
+  .denuncia__form { padding: clamp(1.5rem, 4vw, 2.5rem); }
+  fieldset { border: 0; padding: 0; margin: 0 0 1.1rem; }
+  .privacidade { font-size: 0.88rem; color: var(--texto-suave); margin-top: 1rem; }
+  .denuncia__lado { display: grid; gap: 1.5rem; position: sticky; top: 110px; }
+  .denuncia__lado h2 { font-size: 1.25rem; }
+  @media (max-width: 900px) { .denuncia { grid-template-columns: 1fr; } .denuncia__lado { position: static; } }
+</style>

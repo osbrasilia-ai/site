@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+import site from '../data/site.json';
+
+const formas = [
+  { t: 'Fiscalização', d: 'Acompanhe licitações, contratos e a execução de políticas públicas ao lado de observadores experientes.' },
+  { t: 'Educação fiscal', d: 'Ajude a levar o tema do orçamento público e da cidadania a escolas e comunidades.' },
+  { t: 'Comunicação', d: 'Produza conteúdos, artes e vídeos que expliquem o trabalho do Observatório.' },
+  { t: 'Pesquisa e dados', d: 'Levante e analise dados de transparência, portais públicos e tribunais de contas.' },
+];
+---
+<Base titulo="Seja voluntário" descricao="Seja voluntário do Observatório Social de Brasília. Mesmo 10 minutos por semana fazem diferença.">
+  <CabecaPagina
+    titulo="Seja um voluntário!"
+    subtitulo="Ainda que você só possa se dedicar 10 minutos por semana, sua ajuda será valiosíssima. Juntos faremos a diferença!"
+    migalhas={[{ rotulo: 'Participe' }, { rotulo: 'Voluntário' }]}
+  >
+    <p><a href={site.voluntario_formulario} class="botao botao--limao" rel="noopener">Quero participar →</a></p>
+  </CabecaPagina>
+
+  <section class="secao">
+    <div class="container">
+      <h2>Como você pode ajudar</h2>
+      <div class="grade grade-4">
+        {formas.map((f) => (
+          <div class="cartao forma"><h3>{f.t}</h3><p>{f.d}</p></div>
+        ))}
+      </div>
+      <div class="aviso agradecimento">
+        <p>Nosso trabalho somente é possível graças aos voluntários que, com energia, competência e espírito cívico, contribuem para o controle social e a auditoria cívica no DF. Muito obrigado!</p>
+        <a href={site.voluntario_formulario} class="botao botao--primario" rel="noopener">Preencher o cadastro de voluntário</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .forma { padding: 1.5rem; border-top: 5px solid var(--folha); }
+  .forma h3 { margin-bottom: 0.4rem; }
+  .forma p { margin: 0; color: var(--texto-suave); }
+  .agradecimento { margin-top: 2.5rem; display: flex; gap: 1.5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 1.5rem 2rem; }
+  .agradecimento p { margin: 0; max-width: 65ch; }
+</style>

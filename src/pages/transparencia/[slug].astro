@@ -1,0 +1,30 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CabecaPagina from '../../components/CabecaPagina.astro';
+import { TIPOS_DOCUMENTO, documentosPublicados, formatarData } from '../../lib/conteudo';
+
+export async function getStaticPaths() {
+  const docs = await documentosPublicados();
+  return docs
+    .filter((d) => (d.body ?? '').trim().length > 0)
+    .map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+}
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+const { titulo, data, tipo, descricao, arquivo, link_externo } = doc.data;
+const destino = arquivo || link_externo;
+---
+<Base titulo={titulo} descricao={descricao}>
+  <CabecaPagina
+    titulo={titulo}
+    subtitulo={`${TIPOS_DOCUMENTO[tipo]} · ${formatarData(data)}`}
+    migalhas={[{ rotulo: 'Transparência', link: '/transparencia/' }, { rotulo: titulo }]}
+  />
+  <section class="secao">
+    <div class="estreito">
+      {destino && <p><a href={destino} class="botao botao--primario" rel="noopener">Baixar / abrir documento</a></p>}
+      <div class="prosa"><Content /></div>
+    </div>
+  </section>
+</Base>

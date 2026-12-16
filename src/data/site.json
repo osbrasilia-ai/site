@@ -1,0 +1,36 @@
+{
+  "nome": "Observatório Social de Brasília",
+  "sigla": "OSBrasília",
+  "descricao": "Associação civil sem fins lucrativos e apartidária que promove a transparência, o controle social dos gastos públicos e a educação fiscal em todo o Distrito Federal.",
+  "fundacao": "2013-11-12",
+  "hero": {
+    "titulo": "Cidadania ativa pela boa aplicação do dinheiro público no DF",
+    "subtitulo": "Somos cidadãos voluntários que acompanham licitações, contratos e políticas públicas do Distrito Federal, cobrando transparência e eficiência da gestão.",
+    "imagem": ""
+  },
+  "missao": "Despertar a cidadania ativa, buscando a transparência e o controle social para a eficiência da gestão pública.",
+  "visao": "A participação social leva a gestão pública do DF a alcançar o topo dos rankings de transparência e da eficiente gestão pública.",
+  "valores": ["Ética", "Autonomia", "Apartidarismo", "Transparência", "Honestidade", "Cooperação", "Compromisso", "Voluntariedade"],
+  "contato": {
+    "whatsapp": "5561992744867",
+    "whatsapp_exibicao": "(61) 99274-4867",
+    "email": "osbrasilia@gmail.com",
+    "endereco": "QE 19, Bloco A (Comercial), Loja 34, Guará II, Brasília – DF, CEP 71050-613"
+  },
+  "doacao": {
+    "cnpj": "19.802.464/0001-40",
+    "banco": "290 – PagSeguro Internet Instituição de Pagamento S.A.",
+    "agencia": "0001",
+    "conta": "33770390-4",
+    "favorecido": "Observatório Social de Brasília",
+    "pix": "osbrasilia@gmail.com",
+    "pix_tipo": "e-mail"
+  },
+  "voluntario_formulario": "https://docs.google.com/forms/d/e/1FAIpQLSedjSFcsrnSlxeLEo0SJVQW4ROkKAHmeuZ0w1zDUpSwa1nUtQ/viewform",
+  "redes": [
+    { "nome": "Instagram", "url": "https://www.instagram.com/osbrasilia" },
+    { "nome": "Facebook", "url": "https://www.facebook.com/osbrasilia" },
+    { "nome": "X (Twitter)", "url": "https://twitter.com/osbrasilia" }
+  ],
+  "parceiros": []
+}

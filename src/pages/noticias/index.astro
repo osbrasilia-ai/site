@@ -1,0 +1,12 @@
+---
+import Listagem from '../../components/Listagem.astro';
+import { noticiasPublicadas } from '../../lib/conteudo';
+const noticias = await noticiasPublicadas();
+---
+<Listagem
+  noticias={noticias}
+  pagina={1}
+  base="/noticias/"
+  titulo="Notícias"
+  subtitulo="Fiscalizações, representações, ações de educação fiscal e a atuação do Observatório Social de Brasília."
+/>

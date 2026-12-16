@@ -1,0 +1,80 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CartaoNoticia from '../../components/CartaoNoticia.astro';
+import { CATEGORIAS, formatarData, noticiasPublicadas, resumir } from '../../lib/conteudo';
+
+export async function getStaticPaths() {
+  const noticias = await noticiasPublicadas();
+  return noticias.map((noticia) => ({ params: { slug: noticia.id }, props: { noticia, noticias } }));
+}
+
+const { noticia, noticias } = Astro.props;
+const { Content } = await render(noticia);
+const { titulo, data, categoria, imagem, imagem_alt, autor, resumo, tags } = noticia.data;
+// Notícias migradas têm resumo igual ao 1º parágrafo: evita repetir o texto
+const mostrarResumo = resumo && !(noticia.body ?? '').replace(/\s+/g, ' ').includes(resumo.replace(/…$/, '').slice(0, 60));
+const relacionadas = noticias.filter((n) => n.id !== noticia.id && n.data.categoria === categoria).slice(0, 3);
+const url = new URL(Astro.url.pathname, Astro.site).toString();
+const compartilhar = encodeURIComponent(`${titulo} ${url}`);
+---
+<Base titulo={titulo} descricao={resumo ?? resumir(noticia.body, 160)} imagem={imagem} tipo="article" data={data}>
+  <article>
+    <header class="materia__cabeca">
+      <div class="estreito">
+        <nav class="migalhas" aria-label="Você está em">
+          <a href="/">Início</a> › <a href="/noticias/">Notícias</a> › <a href={`/categoria/${categoria}/`}>{CATEGORIAS[categoria].nome}</a>
+        </nav>
+        <a href={`/categoria/${categoria}/`} class={`etiqueta etiqueta--${categoria}`}>{CATEGORIAS[categoria].nome}</a>
+        <h1>{titulo}</h1>
+        {mostrarResumo && <p class="materia__linha-fina">{resumo}</p>}
+        <p class="materia__meta">
+          <time datetime={data.toISOString()} data-pagefind-meta="data">{formatarData(data)}</time> · {autor}
+        </p>
+      </div>
+    </header>
+
+    {imagem && (
+      <figure class="materia__imagem container">
+        <img src={imagem} alt={imagem_alt ?? ''} data-pagefind-meta="image[src]" />
+      </figure>
+    )}
+
+    <div class="estreito prosa materia__corpo">
+      <Content />
+    </div>
+
+    <footer class="estreito materia__rodape">
+      {tags.length > 0 && <p class="materia__tags">{tags.map((t) => <span class="etiqueta">#{t}</span>)}</p>}
+      <div class="compartilhar">
+        <strong>Compartilhe:</strong>
+        <a href={`https://wa.me/?text=${compartilhar}`} rel="noopener" class="botao botao--contorno">WhatsApp</a>
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} rel="noopener" class="botao botao--contorno">Facebook</a>
+        <a href={`https://x.com/intent/post?text=${compartilhar}`} rel="noopener" class="botao botao--contorno">X</a>
+      </div>
+    </footer>
+  </article>
+
+  {relacionadas.length > 0 && (
+    <section class="secao secao--branca" data-pagefind-ignore>
+      <div class="container">
+        <h2>Leia também</h2>
+        <div class="grade grade-3">{relacionadas.map((n) => <CartaoNoticia noticia={n} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .materia__cabeca { padding: clamp(2.5rem, 6vw, 4rem) 0 2rem; }
+  .materia__cabeca h1 { margin: 0.8rem 0 0.8rem; font-size: clamp(1.9rem, 4vw, 2.8rem); }
+  .materia__linha-fina { font-size: 1.25rem; color: var(--texto-suave); margin: 0 0 1rem; }
+  .materia__meta { color: var(--texto-suave); font-size: 0.95rem; margin: 0; }
+  .materia__imagem { margin: 0 auto 2.5rem; max-width: 1000px; }
+  .materia__imagem img { width: 100%; max-height: 560px; object-fit: contain; border-radius: var(--raio); background: #eef5ec; }
+  .materia__corpo { padding-bottom: 2rem; }
+  .materia__rodape { padding: 1.5rem 0 4rem; border-top: 1px solid var(--borda); }
+  .materia__tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .compartilhar { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .compartilhar .botao { padding: 0.45rem 1rem; font-size: 0.9rem; }
+</style>

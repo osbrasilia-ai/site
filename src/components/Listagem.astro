@@ -1,0 +1,53 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CabecaPagina from './CabecaPagina.astro';
+import CartaoNoticia from './CartaoNoticia.astro';
+import { CATEGORIAS, POR_PAGINA } from '../lib/conteudo';
+
+interface Props {
+  noticias: CollectionEntry<'noticias'>[];
+  pagina: number;
+  base: string; // ex.: /noticias/ ou /categoria/fiscalizacao/
+  titulo: string;
+  subtitulo?: string;
+  categoriaAtual?: string;
+}
+const { noticias, pagina, base, titulo, subtitulo, categoriaAtual } = Astro.props;
+const total = Math.max(1, Math.ceil(noticias.length / POR_PAGINA));
+const itens = noticias.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+const urlPagina = (n: number) => (n === 1 ? base : `${base}pagina/${n}/`);
+---
+<Base titulo={pagina > 1 ? `${titulo} – página ${pagina}` : titulo} descricao={subtitulo}>
+  <CabecaPagina titulo={titulo} subtitulo={subtitulo} migalhas={[{ rotulo: titulo }]} />
+  <section class="secao">
+    <div class="container">
+      <nav class="filtros" aria-label="Filtrar por categoria">
+        <a href="/noticias/" class:list={['filtro', { ativo: !categoriaAtual }]}>Todas</a>
+        {Object.entries(CATEGORIAS).map(([slug, c]) => (
+          <a href={`/categoria/${slug}/`} class:list={['filtro', { ativo: categoriaAtual === slug }]}>{c.nome}</a>
+        ))}
+      </nav>
+
+      {itens.length === 0
+        ? <p class="aviso">Ainda não há publicações nesta seção.</p>
+        : <div class="grade grade-3">{itens.map((n) => <CartaoNoticia noticia={n} />)}</div>}
+
+      {total > 1 && (
+        <nav class="paginacao" aria-label="Paginação">
+          {pagina > 1 && <a class="botao botao--contorno" href={urlPagina(pagina - 1)}>← Mais recentes</a>}
+          <span class="paginacao__info">Página {pagina} de {total}</span>
+          {pagina < total && <a class="botao botao--primario" href={urlPagina(pagina + 1)}>Mais antigas →</a>}
+        </nav>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .filtros { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  .filtro { padding: 0.45rem 1rem; border-radius: 999px; border: 1.5px solid var(--borda); background: var(--branco); text-decoration: none; font-weight: 700; color: var(--texto-suave); }
+  .filtro:hover { border-color: var(--folha); color: var(--escuro); }
+  .filtro.ativo { background: var(--escuro); border-color: var(--escuro); color: var(--branco); }
+  .paginacao__info { align-self: center; color: var(--texto-suave); font-weight: 700; }
+</style>

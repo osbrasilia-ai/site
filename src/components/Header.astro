@@ -1,0 +1,173 @@
+---
+import menu from '../data/menu.json';
+import site from '../data/site.json';
+
+const atual = Astro.url.pathname;
+const ativo = (link: string) => (link === '/' ? atual === '/' : atual.startsWith(link.split('#')[0]));
+---
+<div class="barra-topo">
+  <div class="container barra-topo__in">
+    <span class="barra-topo__lema">Transparência · Controle social · Educação fiscal</span>
+    <nav aria-label="Atalhos">
+      <a href={`https://wa.me/${site.contato.whatsapp}`} rel="noopener">WhatsApp {site.contato.whatsapp_exibicao}</a>
+      {site.redes.map((r) => <a href={r.url} rel="noopener" class="barra-topo__rede">{r.nome}</a>)}
+    </nav>
+  </div>
+</div>
+
+<header class="cabecalho">
+  <div class="container cabecalho__in">
+    <a href="/" class="marca" aria-label={`${site.nome} – página inicial`}>
+      <img src="/img/logo-osbrasilia.png" alt={site.nome} width="210" height="102" />
+    </a>
+
+    <button class="menu-botao" aria-expanded="false" aria-controls="menu-principal">
+      <span class="menu-botao__icone" aria-hidden="true"></span>
+      <span>Menu</span>
+    </button>
+
+    <nav id="menu-principal" class="menu" aria-label="Menu principal">
+      <ul class="menu__lista">
+        {menu.itens.map((item) => (
+          <li class:list={['menu__item', { 'tem-sub': item.subitens?.length }]}>
+            <a href={item.link} class:list={{ ativo: ativo(item.link) }} aria-current={ativo(item.link) ? 'page' : undefined}>
+              {item.rotulo}
+            </a>
+            {item.subitens?.length && (
+              <>
+                <button class="sub-botao" aria-expanded="false" aria-label={`Abrir submenu ${item.rotulo}`}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+                </button>
+                <ul class="submenu">
+                  {item.subitens.map((s) => <li><a href={s.link}>{s.rotulo}</a></li>)}
+                </ul>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div class="menu__acoes">
+        <a href="/busca/" class="botao-busca" aria-label="Buscar no site">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <span class="so-mobile">Buscar</span>
+        </a>
+        <a href={menu.botao_destaque.link} class="botao botao--primario">{menu.botao_destaque.rotulo}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('.menu-botao');
+  const nav = document.getElementById('menu-principal');
+  botao?.addEventListener('click', () => {
+    const aberto = botao.getAttribute('aria-expanded') === 'true';
+    botao.setAttribute('aria-expanded', String(!aberto));
+    nav?.classList.toggle('aberto', !aberto);
+    document.body.classList.toggle('menu-aberto', !aberto);
+  });
+  document.querySelectorAll<HTMLButtonElement>('.sub-botao').forEach((b) => {
+    b.addEventListener('click', () => {
+      const aberto = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', String(!aberto));
+      b.closest('.menu__item')?.classList.toggle('sub-aberto', !aberto);
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.sub-aberto').forEach((el) => el.classList.remove('sub-aberto'));
+      document.querySelectorAll('.sub-botao').forEach((el) => el.setAttribute('aria-expanded', 'false'));
+    }
+  });
+</script>
+
+<style>
+  .barra-topo { background: var(--escuro); color: #cfe6d5; font-size: 0.85rem; }
+  .barra-topo__in { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.45rem 0; }
+  .barra-topo nav { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+  .barra-topo a { color: #e8f3ea; text-decoration: none; font-weight: 600; }
+  .barra-topo a:hover { color: var(--limao); }
+  .barra-topo__lema { font-weight: 700; letter-spacing: 0.02em; }
+
+  .cabecalho {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: saturate(1.4) blur(8px);
+    border-bottom: 1px solid var(--borda);
+  }
+  .cabecalho__in { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 84px; }
+  .marca img { width: 170px; height: auto; }
+
+  .menu { display: flex; align-items: center; gap: 1rem; }
+  .menu__lista { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 0.15rem; }
+  .menu__item { position: relative; display: flex; align-items: center; }
+  .menu__item > a {
+    display: block; padding: 0.55rem 0.7rem; border-radius: 8px;
+    font-weight: 700; font-size: 0.97rem; color: var(--texto); text-decoration: none;
+  }
+  .menu__item > a:hover, .menu__item > a.ativo { color: var(--esmeralda); }
+  .menu__item > a.ativo { box-shadow: inset 0 -3px 0 var(--folha); border-radius: 0; }
+  .sub-botao { background: none; border: 0; padding: 0.3rem; margin-left: -0.45rem; color: var(--texto-suave); cursor: pointer; display: flex; }
+
+  .submenu {
+    list-style: none; margin: 0; padding: 0.5rem;
+    position: absolute; top: 100%; left: 0; min-width: 240px;
+    background: var(--branco); border: 1px solid var(--borda); border-radius: 12px; box-shadow: var(--sombra);
+    opacity: 0; visibility: hidden; transform: translateY(6px); transition: all 0.15s ease;
+  }
+  .submenu a { display: block; padding: 0.55rem 0.8rem; border-radius: 8px; color: var(--texto); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  .submenu a:hover { background: #eef7ef; color: var(--escuro); }
+  .tem-sub:hover .submenu, .tem-sub:focus-within .submenu, .sub-aberto .submenu { opacity: 1; visibility: visible; transform: none; }
+
+  .menu__acoes { display: flex; align-items: center; gap: 0.6rem; }
+  .botao-busca { display: flex; align-items: center; gap: 0.4rem; color: var(--escuro); padding: 0.5rem; border-radius: 50%; text-decoration: none; font-weight: 700; }
+  .botao-busca:hover { background: #eef7ef; }
+  .so-mobile { display: none; }
+
+  .menu-botao { display: none; }
+
+  @media (max-width: 1080px) {
+    .barra-topo__lema { display: none; }
+    .barra-topo nav { width: 100%; justify-content: center; }
+    .barra-topo__rede { display: none; }
+    .cabecalho__in { min-height: 70px; }
+    .marca img { width: 140px; }
+    .menu-botao {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: var(--escuro); color: var(--branco); border: 0; border-radius: 999px;
+      padding: 0.6rem 1rem; font: inherit; font-weight: 800; cursor: pointer;
+    }
+    .menu-botao__icone, .menu-botao__icone::before, .menu-botao__icone::after {
+      display: block; width: 18px; height: 2px; background: currentColor; position: relative; transition: 0.2s;
+    }
+    .menu-botao__icone::before, .menu-botao__icone::after { content: ''; position: absolute; left: 0; }
+    .menu-botao__icone::before { top: -6px; }
+    .menu-botao__icone::after { top: 6px; }
+    .menu-botao[aria-expanded='true'] .menu-botao__icone { background: transparent; }
+    .menu-botao[aria-expanded='true'] .menu-botao__icone::before { top: 0; transform: rotate(45deg); }
+    .menu-botao[aria-expanded='true'] .menu-botao__icone::after { top: 0; transform: rotate(-45deg); }
+
+    .menu {
+      display: none; position: absolute; top: 100%; left: 0; right: 0;
+      flex-direction: column; align-items: stretch; gap: 0;
+      background: var(--branco); border-bottom: 1px solid var(--borda); box-shadow: var(--sombra);
+      padding: 0.5rem 1.25rem 1.25rem; max-height: calc(100vh - 70px); overflow-y: auto;
+    }
+    .menu.aberto { display: flex; }
+    .menu__lista { flex-direction: column; align-items: stretch; }
+    .menu__item { flex-wrap: wrap; border-bottom: 1px solid var(--borda); }
+    .menu__item > a { flex: 1; padding: 0.9rem 0.2rem; font-size: 1.05rem; }
+    .menu__item > a.ativo { box-shadow: none; }
+    .sub-botao { margin: 0; padding: 0.8rem; }
+    .sub-aberto .sub-botao svg { transform: rotate(180deg); }
+    .submenu {
+      position: static; width: 100%; box-shadow: none; border: 0; padding: 0 0 0.6rem 0.8rem;
+      display: none; opacity: 1; visibility: visible; transform: none;
+    }
+    .tem-sub:hover .submenu, .tem-sub:focus-within .submenu { display: none; }
+    .sub-aberto .submenu, .tem-sub.sub-aberto:hover .submenu { display: block; }
+    .menu__acoes { margin-top: 1rem; justify-content: space-between; }
+    .so-mobile { display: inline; }
+    .botao-busca { border-radius: 999px; padding: 0.6rem 0.8rem; }
+  }
+</style>

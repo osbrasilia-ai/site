@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import CabecaPagina from '../../components/CabecaPagina.astro';
+import ItemDocumento from '../../components/ItemDocumento.astro';
+import site from '../../data/site.json';
+import { TIPOS_DOCUMENTO, documentosPublicados } from '../../lib/conteudo';
+
+const docs = await documentosPublicados();
+const tipos = (Object.keys(TIPOS_DOCUMENTO) as (keyof typeof TIPOS_DOCUMENTO)[])
+  .map((tipo) => ({ tipo, nome: TIPOS_DOCUMENTO[tipo], itens: docs.filter((d) => d.data.tipo === tipo) }))
+  .filter((g) => g.itens.length > 0);
+
+const porAno = (itens: typeof docs) => {
+  const mapa = new Map<number, typeof docs>();
+  for (const d of itens) {
+    const ano = d.data.data.getFullYear();
+    mapa.set(ano, [...(mapa.get(ano) ?? []), d]);
+  }
+  return [...mapa.entries()].sort((a, b) => b[0] - a[0]);
+};
+---
+<Base titulo="Transparência" descricao="Atas, estatuto, relatórios de atividades e prestação de contas do Observatório Social de Brasília.">
+  <CabecaPagina
+    titulo="Transparência"
+    subtitulo="Cobramos transparência do poder público e começamos por nós. Aqui estão nossas atas, estatuto, relatórios e prestação de contas."
+    migalhas={[{ rotulo: 'Transparência' }]}
+  />
+
+  <section class="secao">
+    <div class="container transp">
+      <aside class="transp__lado">
+        <nav aria-label="Tipos de documento" class="transp__nav">
+          <strong>Navegue por tipo</strong>
+          <ul>
+            {tipos.map((g) => <li><a href={`#${g.tipo}`}>{g.nome} <span>({g.itens.length})</span></a></li>)}
+          </ul>
+        </nav>
+        <div class="transp__dados cartao">
+          <strong>Dados da associação</strong>
+          <p>{site.nome}<br />CNPJ {site.doacao.cnpj}<br />Fundada em 12/11/2013</p>
+          <p>Não recebemos recursos públicos. Somos mantidos por doações de pessoas e entidades.</p>
+          <a href="/doe/" class="link-seta">Como doar</a>
+        </div>
+      </aside>
+
+      <div class="transp__docs">
+        {tipos.length === 0 && <p class="aviso">Os documentos estão sendo publicados.</p>}
+        {tipos.map((g) => (
+          <section id={g.tipo} class="grupo">
+            <h2>{g.nome}</h2>
+            {porAno(g.itens).map(([ano, itens]) => (
+              <details open={ano >= new Date().getFullYear() - 1}>
+                <summary>{ano} <span>{itens.length} {itens.length === 1 ? 'documento' : 'documentos'}</span></summary>
+                <ul>{itens.map((d) => <ItemDocumento doc={d} />)}</ul>
+              </details>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .transp { display: grid; grid-template-columns: 280px 1fr; gap: 3rem; align-items: start; }
+  .transp__lado { position: sticky; top: 110px; display: grid; gap: 1.5rem; }
+  .transp__nav ul { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.2rem; }
+  .transp__nav a { display: block; padding: 0.45rem 0.7rem; border-radius: 8px; text-decoration: none; font-weight: 700; color: var(--texto); }
+  .transp__nav a:hover { background: #e6f4e9; }
+  .transp__nav span { color: var(--texto-suave); font-weight: 600; }
+  .transp__dados { padding: 1.2rem; font-size: 0.93rem; }
+  .transp__dados p { margin: 0.5rem 0; color: var(--texto-suave); }
+  .grupo { margin-bottom: 3rem; scroll-margin-top: 110px; }
+  .grupo h2 { border-bottom: 3px solid var(--folha); padding-bottom: 0.4rem; display: inline-block; }
+  details { margin-bottom: 1rem; }
+  summary { cursor: pointer; font-weight: 800; font-size: 1.15rem; padding: 0.5rem 0; color: var(--escuro); }
+  summary span { font-weight: 600; font-size: 0.9rem; color: var(--texto-suave); margin-left: 0.4rem; }
+  details ul { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.7rem; }
+  @media (max-width: 900px) { .transp { grid-template-columns: 1fr; } .transp__lado { position: static; } }
+</style>

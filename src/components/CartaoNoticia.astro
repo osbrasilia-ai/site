@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIAS, formatarData, resumir } from '../lib/conteudo';
+
+interface Props { noticia: CollectionEntry<'noticias'>; grande?: boolean }
+const { noticia, grande = false } = Astro.props;
+const { titulo, data, categoria, imagem, imagem_alt, resumo } = noticia.data;
+const url = `/noticias/${noticia.id}/`;
+---
+<article class:list={['cartao', 'noticia', { 'noticia--grande': grande }]}>
+  <a href={url} class="noticia__imagem" tabindex="-1" aria-hidden="true">
+    {imagem
+      ? <img src={imagem} alt={imagem_alt ?? ''} loading="lazy" decoding="async" />
+      : <div class="noticia__sem-imagem"><img src="/favicon.svg" alt="" width="64" height="64" /></div>}
+  </a>
+  <div class="noticia__corpo">
+    <div class="noticia__meta">
+      <a href={`/categoria/${categoria}/`} class={`etiqueta etiqueta--${categoria}`}>{CATEGORIAS[categoria].nome}</a>
+      <time datetime={data.toISOString()}>{formatarData(data)}</time>
+    </div>
+    <h3><a href={url}>{titulo}</a></h3>
+    <p>{resumo ?? resumir(noticia.body, grande ? 240 : 150)}</p>
+  </div>
+</article>
+
+<style>
+  .noticia { display: flex; flex-direction: column; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .noticia:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(10,92,43,.06), 0 16px 32px rgba(10,92,43,.12); }
+  .noticia__imagem { display: block; aspect-ratio: 16 / 10; background: #eef5ec; overflow: hidden; }
+  .noticia__imagem img { width: 100%; height: 100%; object-fit: cover; }
+  .noticia__sem-imagem { height: 100%; display: grid; place-items: center; background: linear-gradient(135deg, #e6f4e9, #f2f6c9); }
+  .noticia__sem-imagem img { width: 64px; height: 64px; opacity: 0.7; }
+  .noticia__corpo { padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
+  .noticia__meta { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--texto-suave); }
+  .noticia h3 { margin: 0; font-size: 1.12rem; line-height: 1.3; }
+  .noticia h3 a { color: var(--texto); text-decoration: none; }
+  .noticia h3 a:hover { color: var(--esmeralda); }
+  .noticia p { margin: 0; color: var(--texto-suave); font-size: 0.96rem; line-height: 1.55; }
+  .noticia--grande h3 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+  @media (min-width: 900px) {
+    .noticia--grande { grid-column: span 2; flex-direction: row; }
+    .noticia--grande .noticia__imagem { flex: 1.2; aspect-ratio: auto; min-height: 320px; }
+    .noticia--grande .noticia__corpo { flex: 1; padding: 2rem; justify-content: center; }
+  }
+</style>

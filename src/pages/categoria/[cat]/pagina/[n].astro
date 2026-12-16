@@ -1,0 +1,26 @@
+---
+import Listagem from '../../../../components/Listagem.astro';
+import { CATEGORIAS, POR_PAGINA, noticiasPublicadas, type Categoria } from '../../../../lib/conteudo';
+
+export async function getStaticPaths() {
+  const noticias = await noticiasPublicadas();
+  return (Object.keys(CATEGORIAS) as Categoria[]).flatMap((cat) => {
+    const daCat = noticias.filter((n) => n.data.categoria === cat);
+    const total = Math.ceil(daCat.length / POR_PAGINA);
+    return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({
+      params: { cat, n: String(i + 2) },
+      props: { noticias: daCat },
+    }));
+  });
+}
+const cat = Astro.params.cat as Categoria;
+const { noticias } = Astro.props;
+---
+<Listagem
+  noticias={noticias}
+  pagina={Number(Astro.params.n)}
+  base={`/categoria/${cat}/`}
+  titulo={CATEGORIAS[cat].nome}
+  subtitulo={CATEGORIAS[cat].descricao}
+  categoriaAtual={cat}
+/>

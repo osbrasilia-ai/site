@@ -1,0 +1,17 @@
+---
+interface Props { titulo: string; subtitulo?: string; migalhas?: { rotulo: string; link?: string }[] }
+const { titulo, subtitulo, migalhas = [] } = Astro.props;
+---
+<section class="cabeca-pagina">
+  <div class="container">
+    {migalhas.length > 0 && (
+      <nav class="migalhas" aria-label="Você está em">
+        <a href="/">Início</a>
+        {migalhas.map((m) => <> › {m.link ? <a href={m.link}>{m.rotulo}</a> : <span>{m.rotulo}</span>}</>)}
+      </nav>
+    )}
+    <h1>{titulo}</h1>
+    {subtitulo && <p>{subtitulo}</p>}
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+import site from '../data/site.json';
+const c = site.contato;
+---
+<Base titulo="Contato" descricao="Fale com o Observatório Social de Brasília por WhatsApp ou e-mail.">
+  <CabecaPagina titulo="Contato" subtitulo="Envie sua mensagem, dúvida ou sugestão." migalhas={[{ rotulo: 'Contato' }]} />
+  <section class="secao">
+    <div class="container grade grade-3">
+      <a class="cartao canal" href={`https://wa.me/${c.whatsapp}`} rel="noopener">
+        <span class="sobretitulo">WhatsApp oficial</span>
+        <strong>{c.whatsapp_exibicao}</strong>
+        <span>Clique para iniciar uma conversa</span>
+      </a>
+      <a class="cartao canal" href={`mailto:${c.email}`}>
+        <span class="sobretitulo">E-mail</span>
+        <strong>{c.email}</strong>
+        <span>Respondemos assim que possível</span>
+      </a>
+      <div class="cartao canal">
+        <span class="sobretitulo">Endereço</span>
+        <strong>Guará II – Brasília/DF</strong>
+        <span>{c.endereco}</span>
+      </div>
+    </div>
+    <div class="container redes">
+      <h2>Acompanhe nas redes</h2>
+      <p>{site.redes.map((r) => <a href={r.url} class="botao botao--contorno" rel="noopener">{r.nome}</a>)}</p>
+      <p>Quer denunciar uma irregularidade? Use o <a href="/denuncie/">formulário de denúncia</a>, que aceita relatos anônimos.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .canal { padding: 1.8rem; display: grid; gap: 0.3rem; text-decoration: none; color: var(--texto); }
+  a.canal:hover { border-color: var(--folha); color: var(--texto); }
+  .canal strong { font-size: 1.25rem; color: var(--escuro); word-break: break-word; }
+  .canal span:last-child { color: var(--texto-suave); }
+  .redes { margin-top: 3rem; }
+  .redes p { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+</style>

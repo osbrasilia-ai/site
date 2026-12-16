@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import CabecaPagina from '../components/CabecaPagina.astro';
+import site from '../data/site.json';
+import diretoria from '../data/diretoria.json';
+
+const iniciais = (nome: string) => nome.split(' ').filter((p) => p.length > 2 && p[0] === p[0].toUpperCase()).slice(0, 2).map((p) => p[0]).join('');
+---
+<Base titulo="Quem Somos" descricao="Conheça o Observatório Social de Brasília: missão, valores, diretoria e conselhos.">
+  <CabecaPagina titulo="Quem Somos" subtitulo={site.descricao} migalhas={[{ rotulo: 'Quem Somos' }]} />
+
+  <section class="secao">
+    <div class="container sobre">
+      <div class="prosa">
+        <p>O Observatório Social de Brasília é uma associação civil sem fins lucrativos que promove a transparência e o controle social dos gastos públicos em todo o DF. Atuamos desde <strong>12 de novembro de 2013</strong>.</p>
+        <p>São nossos objetivos:</p>
+        <ul>
+          <li>contribuir para que haja maior transparência na gestão pública;</li>
+          <li>fomentar o controle social dos gastos públicos;</li>
+          <li>promover a educação cidadã e a participação ativa;</li>
+          <li>incentivar a atividade de micro e pequenas empresas no Distrito Federal, por meio da democratização das compras públicas.</li>
+        </ul>
+        <p>Os observatórios sociais são associações civis, totalmente apartidárias, formadas por cidadãos e entidades unicamente interessados em contribuir para o bom uso dos recursos públicos. Eles auxiliam os governos a realizar suas funções, evitando desvios e promovendo a eficiência.</p>
+        <p>A rede de observatórios sociais está presente em mais de 100 municípios, utilizando metodologia sistematizada pela PricewaterhouseCoopers e premiada pela CEPAL/ONU em 2009 como a melhor ferramenta de inovação em tecnologia social entre mais de 1.000 projetos latino-americanos.</p>
+        <p>O Observatório integra o Conselho de Transparência e Controle Social do DF e participa de iniciativas como o Fórum Nacional de Combate à Corrupção (FNCC) e a Parceria para Governo Aberto (OGP).</p>
+      </div>
+      <div class="mvv">
+        <div class="mvv__item"><h3>Missão</h3><p>{site.missao}</p></div>
+        <div class="mvv__item"><h3>Visão</h3><p>{site.visao}</p></div>
+        <div class="mvv__item"><h3>Valores</h3><p>{site.valores.join(' · ')}</p></div>
+        <a href="/transparencia/#estatuto" class="botao botao--primario">Ler o Estatuto Social</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao secao--branca" id="diretoria">
+    <div class="container">
+      <span class="sobretitulo">Gestão {diretoria.mandato}</span>
+      <h2>Diretoria e conselhos</h2>
+      <p class="nota">Todos os cargos são voluntários e não remunerados. Pelo Estatuto Social, diretores e associados não podem integrar quadros de partidos políticos.</p>
+
+      {diretoria.grupos.map((g) => (
+        <div class="grupo">
+          <h3>{g.titulo}</h3>
+          <ul class="pessoas">
+            {g.membros.map((m) => (
+              <li class="pessoa">
+                {m.foto
+                  ? <img src={m.foto} alt="" class="pessoa__foto" loading="lazy" />
+                  : <span class="pessoa__foto pessoa__iniciais" aria-hidden="true">{iniciais(m.nome)}</span>}
+                <div><strong>{m.nome}</strong><span>{m.cargo}</span></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      {diretoria.representacoes.length > 0 && (
+        <div class="grupo">
+          <h3>Representações em conselhos públicos</h3>
+          <ul class="repr">
+            {diretoria.representacoes.map((r) => (
+              <li><strong>{r.orgao}</strong><span>Titular: {r.titular}{r.suplente && ` · Suplente: ${r.suplente}`}</span></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sobre { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3rem; align-items: start; }
+  .mvv { display: grid; gap: 1rem; position: sticky; top: 110px; }
+  .mvv__item { background: var(--branco); border: 1px solid var(--borda); border-left: 5px solid var(--folha); border-radius: var(--raio-sm); padding: 1.1rem 1.3rem; }
+  .mvv__item h3 { margin: 0 0 0.3rem; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--esmeralda); }
+  .mvv__item p { margin: 0; }
+  .mvv .botao { justify-self: start; }
+  .nota { color: var(--texto-suave); max-width: 70ch; }
+  .grupo { margin-top: 2.5rem; }
+  .grupo h3 { color: var(--esmeralda); }
+  .pessoas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+  .pessoa { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem; border: 1px solid var(--borda); border-radius: var(--raio-sm); background: var(--fundo); }
+  .pessoa__foto { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; }
+  .pessoa__iniciais { display: grid; place-items: center; background: var(--escuro); color: var(--limao); font-weight: 900; }
+  .pessoa div { display: grid; line-height: 1.3; }
+  .pessoa span { color: var(--texto-suave); font-size: 0.9rem; }
+  .repr { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; }
+  .repr li { display: grid; padding: 0.9rem 1.1rem; background: var(--fundo); border-radius: var(--raio-sm); border: 1px solid var(--borda); }
+  .repr span { color: var(--texto-suave); }
+  @media (max-width: 900px) { .sobre { grid-template-columns: 1fr; } .mvv { position: static; } }
+</style>

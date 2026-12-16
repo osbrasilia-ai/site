@@ -1,0 +1,47 @@
+{
+  "mandato": "2025–2027",
+  "grupos": [
+    {
+      "titulo": "Diretoria",
+      "membros": [
+        { "nome": "Onésimo Staffuzza", "cargo": "Diretor Presidente", "foto": "" },
+        { "nome": "Melanie Lepesqueur", "cargo": "Assessora da Presidência", "foto": "" },
+        { "nome": "André Góes", "cargo": "Assessoria de Acompanhamento, Transparência e Denúncias", "foto": "" },
+        { "nome": "Sérgio Chavantes", "cargo": "Assessor de Planejamento", "foto": "" },
+        { "nome": "Maria Rosa Abreu", "cargo": "Assessora de Mobilidade Urbana", "foto": "" },
+        { "nome": "Halph Brito", "cargo": "Assessor de Marketing", "foto": "" },
+        { "nome": "Ribamar Choairy", "cargo": "Coordenador de TI", "foto": "" },
+        { "nome": "Luiz Carlos Silva", "cargo": "Assessor de Pesquisa e Inovação", "foto": "" },
+        { "nome": "Marcia Rabelo", "cargo": "Diretora de Educação Cidadã", "foto": "" },
+        { "nome": "Flávio H. Vilela", "cargo": "Assessor para Educação Escolar", "foto": "" },
+        { "nome": "Rodrigo Oliveira (Mandarino)", "cargo": "Diretor de Trabalho Legislativo", "foto": "" },
+        { "nome": "Karla Carvalhal", "cargo": "Diretora de Política Pública de Saúde", "foto": "" },
+        { "nome": "Iolanda Elisia", "cargo": "Assessora de Política de Saúde", "foto": "" }
+      ]
+    },
+    {
+      "titulo": "Conselho Fiscal",
+      "membros": [
+        { "nome": "Emerson Lima", "cargo": "Conselheiro Fiscal", "foto": "" },
+        { "nome": "Patrícia Carvalho", "cargo": "Conselheira Fiscal", "foto": "" },
+        { "nome": "Halph Brito", "cargo": "Conselheiro Fiscal", "foto": "" }
+      ]
+    },
+    {
+      "titulo": "Conselho Permanente",
+      "membros": [
+        { "nome": "Antônio Barros", "cargo": "Conselheiro", "foto": "" },
+        { "nome": "Gilberto Calazans", "cargo": "Conselheiro", "foto": "" },
+        { "nome": "Guilherme Brandão", "cargo": "Conselheiro", "foto": "" },
+        { "nome": "Olavo Santana", "cargo": "Conselheiro", "foto": "" },
+        { "nome": "Rodrigo Chia", "cargo": "Conselheiro", "foto": "" },
+        { "nome": "Welder Lima", "cargo": "Conselheiro", "foto": "" }
+      ]
+    }
+  ],
+  "representacoes": [
+    { "orgao": "Conselho de Alimentação Escolar (CAE)", "titular": "Karla Carvalhal", "suplente": "Ana Paula" },
+    { "orgao": "Fórum da Alimentação Saudável", "titular": "Karla Carvalhal", "suplente": "" },
+    { "orgao": "Conselho de Transparência e Controle Social (CTCS)", "titular": "Melanie Lepesqueur", "suplente": "Maria Rosa" }
+  ]
+}

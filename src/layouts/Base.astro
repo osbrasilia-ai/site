@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  imagem?: string;
+  tipo?: 'website' | 'article';
+  data?: Date;
+}
+
+const { titulo, descricao = site.descricao, imagem = '/img/compartilhar.png', tipo = 'website', data } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${site.sigla}` : `${site.nome} | Transparência e controle social no DF`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imagemAbs = new URL(imagem, Astro.site);
+// Versão de teste: fica fora do Google e mostra um aviso no topo.
+const beta = import.meta.env.PUBLIC_BETA === '1';
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    {beta && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`Notícias – ${site.nome}`} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0A5C2B" />
+
+    <meta property="og:type" content={tipo} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.nome} />
+    <meta property="og:title" content={titulo ?? site.nome} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imagemAbs} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {data && <meta property="article:published_time" content={data.toISOString()} />}
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'NGO',
+      name: site.nome,
+      alternateName: site.sigla,
+      url: Astro.site?.toString(),
+      logo: new URL('/img/logo-osbrasilia.png', Astro.site).toString(),
+      email: site.contato.email,
+      foundingDate: site.fundacao,
+      taxID: site.doacao.cnpj,
+      sameAs: site.redes.map((r) => r.url),
+    })} />
+  </head>
+  <body>
+    <a class="pular-link" href="#conteudo">Pular para o conteúdo</a>
+    {beta && (
+      <div class="aviso-beta" data-pagefind-ignore>
+        <strong>Versão de teste</strong> do novo site do OSBrasília, em avaliação pela diretoria.
+        O site oficial continua em <a href="https://osbrasilia.org/">osbrasilia.org</a>.
+      </div>
+    )}
+    <Header />
+    <main id="conteudo" data-pagefind-body>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .aviso-beta {
+    background: var(--amarelo-limao, #D4E03B);
+    color: #1f2a10;
+    text-align: center;
+    font-size: 0.875rem;
+    padding: 0.45rem 1rem;
+    line-height: 1.4;
+  }
+  .aviso-beta a { color: inherit; font-weight: 700; }
+</style>
