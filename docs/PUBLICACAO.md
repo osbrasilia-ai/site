@@ -30,13 +30,13 @@ Tudo usa planos gratuitos. O WordPress atual continua no ar, intacto, até a eta
    - Build command: `npm run build`
    - Build output directory: `dist`
    - **Environment variables** (enquanto for teste):
-     - `SITE_URL` = `https://beta.osbrasilia.org`
+     - `SITE_URL` = `https://osbrasilia.pages.dev` (ou `https://beta.osbrasilia.org`, se fizerem a etapa 3)
      - `PUBLIC_BETA` = `1`
 5. **Save and Deploy**. Em ~2 minutos o site abre em `https://<endereço-do-projeto>.pages.dev`, com a faixa amarela "Versão de teste" e fora do Google.
 
 A partir daí, toda alteração salva no GitHub (pelo assistente, pelo robô ou pelo painel) republica o site sozinha.
 
-## 3. Subdomínio beta.osbrasilia.org
+## 3. Subdomínio beta.osbrasilia.org (opcional: o endereço .pages.dev já serve para o teste)
 1. No Cloudflare: projeto Pages → **Custom domains → Set up a custom domain** → digite `beta.osbrasilia.org` → Continue. Ele mostrará um registro **CNAME**.
 2. Na Hostinger: **Domínios → osbrasilia.org → DNS / Nameservers → Gerenciar registros DNS** e adicione:
    - Tipo: `CNAME`
