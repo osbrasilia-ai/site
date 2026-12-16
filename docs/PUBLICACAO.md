@@ -1,50 +1,77 @@
-# Como colocar o site no ar (Cloudflare Pages)
+# Como colocar o site no ar (Cloudflare Pages + DNS na Hostinger)
 
-Tudo abaixo usa planos gratuitos. Faça na ordem; nada afeta o site atual até o passo 6 (troca de DNS).
+Tudo usa planos gratuitos. O WordPress atual continua no ar, intacto, até a etapa 5 (lançamento).
+
+| Etapa | Quem faz | Resultado |
+|---|---|---|
+| 1. Repositório no GitHub | Comunicação cria; o assistente envia os arquivos | Código guardado em `osbrasilia-ai/site` |
+| 2. Projeto no Cloudflare Pages | Comunicação (cliques no painel) | Site em `https://osbrasilia.pages.dev` |
+| 3. Subdomínio `beta.osbrasilia.org` | Comunicação (1 registro DNS na Hostinger) | Versão de teste para a diretoria |
+| 4. E-mail das denúncias | Comunicação (conta Resend + 3 registros DNS) | Formulário de denúncia funcionando |
+| 5. Lançamento | Depois da aprovação da diretoria | `osbrasilia.org` passa a ser o site novo |
+| 6. Login do painel `/admin` | Depois do beta | Comunicação edita pelo navegador |
+
+---
 
 ## 1. Repositório no GitHub
-1. Crie o repositório (sugestão: `osbrasilia-ai/site`, pode ser público — combina com transparência).
-2. Nesta pasta:
-   ```powershell
-   git init -b main
-   git add .
-   git commit -m "Novo portal OSBrasília"
-   git remote add origin https://github.com/osbrasilia-ai/site.git
-   git push -u origin main
-   ```
+1. Entre em https://github.com/organizations/osbrasilia-ai/repositories/new (conta com acesso à organização).
+2. Nome: `site`. Visibilidade: **Private** ou **Public** (público combina com transparência, não há senhas no código).
+3. **Não** marque "Add a README", nem .gitignore, nem licença: o repositório precisa nascer vazio.
+4. Avise o assistente, que envia o código. Na primeira vez abrirá uma janela do navegador para você autorizar o Git no GitHub.
 
 ## 2. Cloudflare Pages
-1. Crie a conta da ONG em https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Connect to Git**.
-2. Escolha o repositório e configure:
+1. Crie a conta da ONG em https://dash.cloudflare.com/sign-up (use um e-mail da ONG).
+2. Menu **Workers & Pages → Create → aba Pages → Connect to Git**.
+3. Autorize o Cloudflare no GitHub. Em "Repository access" escolha **Only select repositories → osbrasilia-ai/site**.
+4. Selecione o repositório `site` e preencha:
+   - Project name: `osbrasilia`
+   - Production branch: `main`
    - Framework preset: **Astro**
    - Build command: `npm run build`
    - Build output directory: `dist`
-   - Variável `NODE_VERSION` = `22`
-3. Salve. Em ~2 minutos o site estará em `https://<projeto>.pages.dev` para revisão.
+   - **Environment variables** (enquanto for teste):
+     - `SITE_URL` = `https://beta.osbrasilia.org`
+     - `PUBLIC_BETA` = `1`
+5. **Save and Deploy**. Em ~2 minutos o site abre em `https://osbrasilia.pages.dev`, com a faixa amarela "Versão de teste" e fora do Google.
 
-## 3. Formulário de denúncia (e-mail)
-1. Crie conta gratuita em https://resend.com e verifique o domínio `osbrasilia.org` (registros DNS que o Resend indicar).
-2. No projeto do Cloudflare Pages → **Settings → Variables and Secrets** (Production):
-   - `RESEND_API_KEY` (secret)
+A partir daí, toda alteração salva no GitHub (pelo assistente, pelo robô ou pelo painel) republica o site sozinha.
+
+## 3. Subdomínio beta.osbrasilia.org
+1. No Cloudflare: projeto `osbrasilia` → **Custom domains → Set up a custom domain** → digite `beta.osbrasilia.org` → Continue. Ele mostrará um registro **CNAME**.
+2. Na Hostinger: **Domínios → osbrasilia.org → DNS / Nameservers → Gerenciar registros DNS** e adicione:
+   - Tipo: `CNAME`
+   - Nome: `beta`
+   - Aponta para: `osbrasilia.pages.dev`
+   - TTL: padrão
+3. Volte ao Cloudflare e clique em **Check DNS records**. Leva de minutos a algumas horas. Depois, `https://beta.osbrasilia.org` está pronto para os diretores.
+
+Isso não muda nada no site atual nem no e-mail.
+
+## 4. E-mail das denúncias (Resend)
+1. Crie conta gratuita em https://resend.com → **Domains → Add domain** → `osbrasilia.org`.
+2. O Resend mostra 3 ou 4 registros (TXT `resend._domainkey`, MX e TXT em `send`). Crie cada um na Hostinger, como na etapa 3. Eles ficam no subdomínio `send` e **não afetam** o e-mail atual.
+3. Quando o Resend marcar o domínio como *Verified*, crie uma chave em **API Keys** (permissão *Sending access*).
+4. No Cloudflare: projeto `osbrasilia` → **Settings → Variables and Secrets** → Add:
+   - `RESEND_API_KEY` (tipo **Secret**: cole a chave aqui, nunca em e-mail ou chat)
    - `DENUNCIA_DESTINO` = `osbrasilia@gmail.com` (aceita vários, separados por vírgula)
    - `DENUNCIA_REMETENTE` = `Site OSBrasília <site@osbrasilia.org>`
-3. Republique (Deployments → Retry). Teste enviando um relato.
+5. **Deployments → último → Retry deployment**. Teste enviando um relato pelo beta.
 
-## 4. Login do painel /admin
-O painel (Sveltia CMS) entra com conta do GitHub através de um pequeno Worker gratuito:
-1. Siga https://github.com/sveltia/sveltia-cms-auth (botão *Deploy to Cloudflare Workers*).
-2. Crie um **GitHub OAuth App** (Settings → Developer settings) com callback `https://<worker>.workers.dev/callback`.
-3. Coloque `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` e `ALLOWED_DOMAINS=osbrasilia.org` no Worker.
-4. Edite `public/admin/config.yml`: `repo:` e `base_url:` (endereço do Worker).
-5. Dê acesso de escrita ao repositório apenas para as contas da Diretoria de Comunicação.
+## 5. Lançamento (depois da aprovação)
+1. No Cloudflare, **apague** as variáveis `SITE_URL` e `PUBLIC_BETA` e faça *Retry deployment*.
+2. Aponte o domínio principal. O Cloudflare Pages só aceita o domínio "raiz" (`osbrasilia.org`, sem www) quando o DNS está no Cloudflare. Há duas opções:
+   - **A (recomendada):** passar o DNS do domínio para o Cloudflare (gratuito). Ele copia os registros atuais; confira os de e-mail (MX, SPF) antes de trocar os nameservers na Hostinger. O domínio continua registrado e pago na Hostinger.
+   - **B (DNS fica na Hostinger):** o site novo fica em `www.osbrasilia.org` (CNAME `www` → `osbrasilia.pages.dev`), e a hospedagem da Hostinger só redireciona `osbrasilia.org/*` para `https://www.osbrasilia.org/*`. Nesse caso, peça ao assistente para trocar o endereço do site para `www` antes.
+3. Os endereços antigos do WordPress são redirecionados automaticamente para os novos (`public/_redirects`).
+4. Só depois de alguns dias com o site novo funcionando: backup completo do WordPress na Hostinger e desativação dele.
 
-## 5. Robô de comunicação
+## 6. Login do painel /admin
+O painel (Sveltia CMS) entra com a conta do GitHub, através de um pequeno Worker gratuito do Cloudflare:
+1. https://github.com/sveltia/sveltia-cms-auth → botão *Deploy to Cloudflare Workers*.
+2. Crie um **GitHub OAuth App** (GitHub → Settings → Developer settings) com callback `https://<worker>.workers.dev/callback`.
+3. No Worker: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` e `ALLOWED_DOMAINS=osbrasilia.org,beta.osbrasilia.org,osbrasilia.pages.dev`.
+4. Em `public/admin/config.yml`, ajuste `base_url:` para o endereço do Worker.
+5. Dê acesso de escrita ao repositório só às contas da Diretoria de Comunicação e à do robô.
+
+## Robô de comunicação
 Veja [ROBO.md](ROBO.md).
-
-## 6. Domínio
-1. No Cloudflare Pages → **Custom domains** → adicione `osbrasilia.org` e `www.osbrasilia.org`.
-2. O ideal é mover o DNS do domínio para o Cloudflare (gratuito). Verifique antes onde o domínio está registrado e se há e-mails ou outros serviços usando o DNS atual.
-3. Após a troca, os endereços antigos do WordPress são redirecionados automaticamente (`public/_redirects`).
-
-## 7. Desligar o WordPress
-Só depois de conferir o site novo por alguns dias: faça um backup completo na Hostinger e então cancele a hospedagem (não renove).
